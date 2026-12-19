@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Agentic AI System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 18px 48px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .badge.degraded {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .badge.degraded .dot { background: var(--warn); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #e2e8f0; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button.primary {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .response-text {
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .meta { color: var(--muted); font-size: 0.82rem; margin-bottom: 8px; }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #7dd3fc;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .tool-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-family: ui-monospace, monospace;
+    }
+    .warn-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #fcd34d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Cloud Agentic AI System</h1>
+        <div class="subtitle">FastAPI · Nginx Reverse Proxy · PostgreSQL · System &amp; Network Administration</div>
+      </div>
+      <div id="health-badge" class="badge degraded">
+        <span class="dot"></span>
+        <span id="health-text">Checking API…</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Ask the AI Agent</h2>
+      <div class="quick-row">
+        <button class="chip" type="button" onclick="setPrompt('Check server status')">Check server status</button>
+        <button class="chip" type="button" onclick="setPrompt('Save note to DB: Azure VM deployment verified')">Save note to DB</button>
+        <button class="chip" type="button" onclick="setPrompt('Run math tool: (1024 * 8) / 4 + 256')">Run math tool</button>
+      </div>
+      <form id="agent-form" class="input-row">
+        <input id="prompt-input" type="text" placeholder="Enter an instruction (e.g., Check server status)" required />
+        <button id="run-btn" class="primary" type="submit">Run Agent</button>
+      </form>
+    </section>
+
+    <section id="result-card" class="card" style="display:none;">
+      <h2>Latest Agent Response</h2>
+      <div id="result-meta" class="meta"></div>
+      <div id="result-text" class="response-text"></div>
+      <div class="meta">JSON Tool Output:</div>
+      <pre id="result-json">{}</pre>
+      <div id="result-warning" class="warn-note"></div>
+    </section>
+
+    <section class="card">
+      <h2>Recent Execution History (PostgreSQL)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:55px;">ID</th>
+            <th style="width:140px;">Tool Used</th>
+            <th>User Prompt</th>
+            <th>Summary</th>
+          </tr>
+        </thead>
+        <tbody id="logs-body">
+          <tr><td colspan="4" style="color:var(--muted);">Loading execution logs…</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    function setPrompt(text) {
+      document.getElementById("prompt-input").value = text;
+    }
+
+    async function loadHealth() {
+      const badge = document.getElementById("health-badge");
+      const text = document.getElementById("health-text");
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        if (data.status === "ok") {
+          badge.classList.remove("degraded");
+          text.textContent = `API Online & Ready (${data.llm_provider})`;
+        } else {
+          badge.classList.add("degraded");
+          text.textContent = `API Online · DB: ${data.database}`;
+        }
+      } catch (e) {
+        badge.classList.add("degraded");
+        text.textContent = "API Unreachable";
+      }
+    }
+
+    async function loadLogs() {
+      const tbody = document.getElementById("logs-body");
+      try {
+        const res = await fetch("/api/logs?limit=8");
+        const data = await res.json();
+        if (!data.logs || data.logs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="color:#94a3b8;">No executions logged yet. Run a tool above!</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.logs.map((row) => `
+          <tr>
+            <td>#${row.id}</td>
+            <td><span class="tool-tag">${escapeHtml(row.tool_used)}</span></td>
+            <td>${escapeHtml(row.user_prompt)}</td>
+            <td>${escapeHtml(row.ai_response)}</td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#fca5a5;">Could not load PostgreSQL logs.</td></tr>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("agent-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("prompt-input");
+      const btn = document.getElementById("run-btn");
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      btn.disabled = true;
+      btn.textContent = "Running…";
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt }),
+        });
+        const data = await res.json();
+        document.getElementById("result-card").style.display = "block";
+        if (!res.ok) {
+          document.getElementById("result-meta").textContent = "Error";
+          document.getElementById("result-text").textContent = data.detail || "Request failed";
+          document.getElementById("result-json").textContent = JSON.stringify(data, null, 2);
+          document.getElementById("result-warning").textContent = "";
+        } else {
+          document.getElementById("result-meta").textContent =
+            `Log #${data.log_id} · Tool: ${data.tool_used} · Provider: ${data.llm_provider}`;
+          document.getElementById("result-text").textContent = data.ai_response;
+          document.getElementById("result-json").textContent = JSON.stringify(data.tool_result, null, 2);
+          document.getElementById("result-warning").textContent =
+            data.llm_warning ? `LLM note (fallback used): ${data.llm_warning}` : "";
+          loadLogs();
+        }
+      } catch (err) {
+        document.getElementById("result-card").style.display = "block";
+        document.getElementById("result-text").textContent = "Network error reaching /api/agent.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Agent";
+      }
+    });
+
+    loadHealth();
+    loadLogs();
+  </script>
+</body>
+</html>
